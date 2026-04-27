@@ -1,0 +1,196 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            { "name": "cmd" },
+            { "name": "args" },
+            { "name": "chatId" }
+          ]
+        }
+      },
+      "id": "e582e727-78c5-459d-814b-59f5174bae4c",
+      "name": "Workflow Input",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [-656, 128]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst args = input.args || '';\nconst chatId = String(input.chatId || '');\nconst p = args.split('|').map(s => s.trim());\n\nif (!p[0] || p[0] === '') {\n  return [{ json: {\n    error: true,\n    chatId,\n    errMsg: 'Missing guest name. Format:\\n/newguest Name | Email | Phone | Room | CheckIn | CheckOut | Pax | Platform'\n  }}];\n}\n\nconst ts = Date.now();\nconst bookingId = 'L41-' + ts.toString().slice(-6);\nconst today = new Date().toISOString().slice(0, 10);\n\nreturn [{ json: {\n  error: false,\n  bookingId,\n  guestName:    p[0] || '',\n  guestEmail:   p[1] || '',\n  guestPhone:   p[2] || '',\n  room:         p[3] || '',\n  checkinDate:  p[4] || '',\n  checkoutDate: p[5] || '',\n  pax:          p[6] || '',\n  platform:     p[7] || 'WhatsApp',\n  stage:        'Inquiry',\n  depositPaid:  'No',\n  fullPayment:  'No',\n  invoiceSent:  'No',\n  receiptSent:  'No',\n  reviewDone:   'No',\n  ratePerNight: '350',\n  total:        '',\n  dateCreated:  today,\n  chatId\n}}];"
+      },
+      "id": "76209178-dcb2-4472-9724-dc428833e2dd",
+      "name": "Build Guest Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-448, 128]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.error }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "84211dad-7806-4da8-b994-46b00d8e1c1b",
+      "name": "Valid Input?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-224, 128]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1i3vLr4WURZe7bsrZk8SDz70-ziDhvSifEogV8mmzZjg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 822148099,
+          "mode": "list",
+          "cachedResultName": "Bookings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i3vLr4WURZe7bsrZk8SDz70-ziDhvSifEogV8mmzZjg/edit#gid=822148099"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Booking ID":       "={{ $json.bookingId }}",
+            "Guest Name":       "={{ $json.guestName }}",
+            "Email":            "={{ $json.guestEmail }}",
+            "Phone":            "={{ $json.guestPhone }}",
+            "Room":             "={{ $json.room }}",
+            "Check-in Date":    "={{ $json.checkinDate }}",
+            "Check-out Date":   "={{ $json.checkoutDate }}",
+            "Pax":              "={{ $json.pax }}",
+            "Platform":         "={{ $json.platform }}",
+            "Stage":            "={{ $json.stage }}",
+            "Deposit Paid":     "={{ $json.depositPaid }}",
+            "Full Payment":     "={{ $json.fullPayment }}",
+            "Rate/Night (RM)":  "={{ $json.ratePerNight }}",
+            "Nights":           "",
+            "Total (RM)":       "={{ $json.total }}",
+            "Invoice Sent":     "={{ $json.invoiceSent }}",
+            "Receipt Sent":     "={{ $json.receiptSent }}",
+            "Review Done":      "={{ $json.reviewDone }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "Booking ID",      "displayName": "Booking ID",      "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Guest Name",      "displayName": "Guest Name",      "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Email",           "displayName": "Email",           "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Phone",           "displayName": "Phone",           "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Room",            "displayName": "Room",            "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Check-in Date",   "displayName": "Check-in Date",   "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Check-out Date",  "displayName": "Check-out Date",  "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Pax",             "displayName": "Pax",             "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Platform",        "displayName": "Platform",        "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Stage",           "displayName": "Stage",           "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Deposit Paid",    "displayName": "Deposit Paid",    "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Full Payment",    "displayName": "Full Payment",    "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Rate/Night (RM)", "displayName": "Rate/Night (RM)", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Nights",          "displayName": "Nights",          "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Total (RM)",      "displayName": "Total (RM)",      "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Invoice Sent",    "displayName": "Invoice Sent",    "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Receipt Sent",    "displayName": "Receipt Sent",    "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Review Done",     "displayName": "Review Done",     "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ca6aeb95-659f-497f-82a3-e5613a7b2270",
+      "name": "Sheets: Add Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [0, 0],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3f9hNTdIOLPJo80j",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Build Guest Record').item.json.chatId }}",
+        "text": "={{ '✅ *Stage 1: Inquiry Recorded*\\n\\n🆔 `' + $json.bookingId + '`\\n👤 ' + $json.guestName + '\\n📧 ' + $json.guestEmail + '\\n📱 ' + $json.guestPhone + '\\n🛏 ' + $json.room + '\\n📅 ' + $json.checkinDate + ' → ' + $json.checkoutDate + '\\n👥 ' + $json.pax + ' pax | 📲 ' + $json.platform + '\\n\\n_Next → /updatestage ' + $json.bookingId + ' | Confirmed_' }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "cec60104-ef4d-4721-9eb6-51d2a67eb6fb",
+      "name": "TG: Inquiry Saved",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [224, 0],
+      "webhookId": "9083853b-37bd-45a7-abab-ef0320dfc26a",
+      "credentials": {
+        "telegramApi": {
+          "id": "Oy54uSpGiQTaya34",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ '❌ Error\\n\\n' + $json.errMsg }}",
+        "additionalFields": {}
+      },
+      "id": "2eb050eb-e947-493f-a028-15008df1e402",
+      "name": "TG: Error",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [0, 240],
+      "webhookId": "b73297ce-9e35-4be2-8edf-a01a6261ea04",
+      "credentials": {
+        "telegramApi": {
+          "id": "Oy54uSpGiQTaya34",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Workflow Input": {
+      "main": [[{ "node": "Build Guest Record", "type": "main", "index": 0 }]]
+    },
+    "Build Guest Record": {
+      "main": [[{ "node": "Valid Input?", "type": "main", "index": 0 }]]
+    },
+    "Valid Input?": {
+      "main": [
+        [{ "node": "Sheets: Add Row",  "type": "main", "index": 0 }],
+        [{ "node": "TG: Error",        "type": "main", "index": 0 }]
+      ]
+    },
+    "Sheets: Add Row": {
+      "main": [[{ "node": "TG: Inquiry Saved", "type": "main", "index": 0 }]]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f480691d3572b018be5801a123e497b24028bc10addc776c64611eed3d5d8aec"
+  }
+}
